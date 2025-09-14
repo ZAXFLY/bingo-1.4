@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --b: #ff6b6b;
+            --i: #4ecdc4;
+            --n: #ffd166;
+            --g: #06d6a0;
+            --o: #118ab2;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        
+        .card {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 50px;
+            padding: 14px 35px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+        }
+        
+        .btn-bingo {
+            background: linear-gradient(to right, #ff6b6b, #ff9e6b);
+            font-size: 2.2rem;
+            padding: 22px;
+            border-radius: 18px;
+            margin: 25px 0;
+            animation: pulse 2s infinite;
+            width: 100%;
+            border: none;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 12px 35px rgba(255, 107, 107, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4); }
+        }
+        
+        .bingo-container {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+        
+        .bingo-header {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin: 0 auto 12px auto;
+        }
+        
+        .bingo-header-letter {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .bingo-header-letter:nth-child(1) { 
+            background: linear-gradient(to bottom, #ff7f7f, #ff6b6b); 
+        }
+        .bingo-header-letter:nth-child(2) { 
+            background: linear-gradient(to bottom, #5fe3c8, #4ecdc4); 
+        }
+        .bingo-header-letter:nth-child(3) { 
+            background: linear-gradient(to bottom, #ffe082, #ffd166); 
+        }
+        .bingo-header-letter:nth-child(4) { 
+            background: linear-gradient(to bottom, #2de0b5, #06d6a0); 
+        }
+        .bingo-header-letter:nth-child(5) { 
+            background: linear-gradient(to bottom, #2a9dce, #118ab2); 
+        }
+        
+        .bingo-card {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin: 0 auto;
+        }
+        
+        .bingo-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .bingo-cell:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+        
+        .bingo-cell.selected {
+            background: linear-gradient(to bottom, var(--accent), #ff5252);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .bingo-cell.free {
+            background: linear-gradient(to bottom, #5fe3c8, #4ecdc4);
+            color: white;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        
+        .number-ball {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, #ff7f7f, #ff6b6b);
+            font-weight: bold;
+            margin: 6px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            font-size: 1.2rem;
+        }
+        
+        .big-number {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, #ff7f7f, #ff6b6b);
+            font-weight: bold;
+            margin: 20px auto;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            font-size: 2.8rem;
+            animation: appear 0.5s ease-out;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .big-number .letter {
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+        
+        @keyframes appear {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        
+        .player-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .player-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+        
+        .player-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            min-width: 130px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            background: transparent;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: bold;
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+        
+        .called-number {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 6px;
+            transition: all 0.3s;
+        }
+        
+        .called-number .letter {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        
+        .called-number:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .bingo-cell {
+                font-size: 1.1rem;
+            }
+            
+            .btn-bingo {
+                font-size: 1.8rem;
+                padding: 18px;
+            }
+            
+            .big-number {
+                width: 110px;
+                height: 110px;
+                font-size: 2.2rem;
+            }
+            
+            .big-number .letter {
+                font-size: 1.8rem;
+            }
+            
+            .bingo-header-letter {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        #home-screen {
+            display: block;
+        }
+        
+        h1, h2, h3, h4 {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .number-history {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .number-history h5 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .connection-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .connection-status .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .connection-status .connected {
+            background: #4ecdc4;
+        }
+        
+        .connection-status .disconnected {
+            background: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Pantalla de inicio -->
+        <div id="home-screen" class="card p-4 text-center">
+            <h1 class="display-4 mb-4"><i class="fas fa-dice me-2"></i>Bingo Online</h1>
+            <div class="row mt-5">
+                <div class="col-md-6 mb-4">
+                    <div class="card-body">
+                        <h3><i class="fas fa-crown me-2"></i>Líder de Sala</h3>
+                        <p>Crea una sala y gestiona el juego</p>
+                        <button id="create-room-btn" class="btn btn-primary mt-3">Crear Sala</button>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card-body">
+                        <h3><i class="fas fa-users me-2"></i>Jugador</h3>
+                        <p>Únete a una sala existente</p>
+                        <div class="input-group mt-3">
+                            <input type="text" id="room-code-input" class="form-control" placeholder="Código de sala">
+                            <button id="join-room-btn" class="btn btn-primary">Unirse</button>
+                        </div>
+                        <div class="mt-3">
+                            <button id="scan-qr-btn" class="btn btn-outline-light"><i class="fas fa-qrcode me-2"></i>Escanear QR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vista del Líder -->
+        <div id="leader-screen" class="card p-4 screen">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-crown me-2"></i>Sala: <span id="room-code-display">----</span></h2>
+                <button id="back-to-home-leader" class="btn btn-outline-light"><i class="fas fa-home me-2"></i>Salir</button>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="text-center mb-4">
+                        <h4>Número actual:</h4>
+                        <div id="big-current-number" class="big-number">
+                            <div class="letter">--</div>
+                            <div class="number">--</div>
+                        </div>
+                        <button id="next-number-btn" class="btn btn-primary btn-lg mt-3">Siguiente Número</button>
+                    </div>
+                    <div class="mb-3">
+                        <h4>Números llamados:</h4>
+                        <div id="called-numbers" class="d-flex flex-wrap"></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h4>Modo de juego:</h4>
+                    <div class="mode-selector mb-3">
+                        <button class="mode-btn active" data-mode="full">Cartón Lleno</button>
+                        <button class="mode-btn" data-mode="line">Línea</button>
+                        <button class="mode-btn" data-mode="two-lines">Dos Líneas</button>
+                        <button class="mode-btn" data-mode="x-pattern">Patrón X</button>
+                    </div>
+                    <div class="mt-3">
+                        <h4>Jugadores (<span id="players-count">0</span>):</h4>
+                        <div id="players-list" class="player-list"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <div id="qrcode" class="mb-3"></div>
+                <p>Escanear QR para unirse</p>
+            </div>
+        </div>
+
+        <!-- Vista del Jugador -->
+        <div id="player-screen" class="screen">
+            <div class="card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2><i class="fas fa-user me-2"></i>Sala: <span id="player-room-code">----</span></h2>
+                    <button id="back-to-home-player" class="btn btn-outline-light"><i class="fas fa-home me-2"></i>Salir</button>
+                </div>
+                <div class="text-center mb-3">
+                    <h3>Número actual:</h3>
+                    <div id="current-number-player" class="big-number">
+                        <div class="letter">--</div>
+                        <div class="number">--</div>
+                    </div>
+                </div>
+                
+                <div class="number-history">
+                    <h5>Números llamados</h5>
+                    <div id="player-called-numbers" class="d-flex flex-wrap justify-content-center"></div>
+                </div>
+            </div>
+
+            <div class="card p-4 mb-4">
+                <h3 class="text-center mb-4">Tu Cartón de Bingo</h3>
+                <div class="bingo-container">
+                    <div class="bingo-header">
+                        <div class="bingo-header-letter">B</div>
+                        <div class="bingo-header-letter">I</div>
+                        <div class="bingo-header-letter">N</div>
+                        <div class="bingo-header-letter">G</div>
+                        <div class="bingo-header-letter">O</div>
+                    </div>
+                    <div class="bingo-card" id="bingo-card-container">
+                        <!-- Las celdas se generarán con JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button id="bingo-btn" class="btn-bingo"><i class="fas fa-trophy me-2"></i>BINGO!</button>
+            </div>
+        </div>
+
+        <!-- Modal para resultados -->
+        <div class="modal fade" id="result-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Resultado del Bingo</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <i id="result-icon" class="fas fa-check-circle fa-5x text-success mb-3"></i>
+                        <h3 id="result-message">¡Bingo válido!</h3>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para escanear QR -->
+        <div class="modal fade" id="qr-scanner-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Escanear código QR</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <p>Para una implementación real, aquí iría un escáner QR</p>
+                        <p>Código de sala: <span id="demo-room-code">ABCDE</span></p>
+                        <button id="use-demo-code" class="btn btn-primary">Usar este código</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="connection-status" class="connection-status screen">
+        <div class="dot connected"></div>
+        <span>Conectado</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Variables globales
+        let currentScreen = 'home';
+        let playerName = '';
+        let roomCode = '';
+        let isLeader = false;
+        let bingoCard = [];
+        let selectedNumbers = [];
+        let calledNumbers = [];
+        let gameMode = 'full';
+        let connectionInterval;
+        let playerId = Math.random().toString(36).substring(2, 15);
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Página cargada correctamente");
+            
+            // Configurar event listeners
+            document.getElementById('create-room-btn').addEventListener('click', createRoom);
+            document.getElementById('join-room-btn').addEventListener('click', joinRoom);
+            document.getElementById('scan-qr-btn').addEventListener('click', showQRScanner);
+            document.getElementById('back-to-home-leader').addEventListener('click', goBackToHome);
+            document.getElementById('back-to-home-player').addEventListener('click', goBackToHome);
+            document.getElementById('next-number-btn').addEventListener('click', callNextNumber);
+            document.getElementById('bingo-btn').addEventListener('click', claimBingo);
+            document.getElementById('use-demo-code').addEventListener('click', useDemoCode);
+            
+            // Configurar modos de juego
+            setupGameModes();
+            
+            // Inicializar pantallas
+            showScreen('home');
+        });
+        
+        // Funciones de navegación
+        function showScreen(screen) {
+            console.log("Mostrando pantalla:", screen);
+            
+            // Ocultar todas las pantallas
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('leader-screen').style.display = 'none';
+            document.getElementById('player-screen').style.display = 'none';
+            document.getElementById('connection-status').style.display = 'none';
+            
+            // Mostrar la pantalla solicitada
+            currentScreen = screen;
+            switch(screen) {
+                case 'home':
+                    document.getElementById('home-screen').style.display = 'block';
+                    clearInterval(connectionInterval);
+                    break;
+                case 'leader':
+                    document.getElementById('leader-screen').style.display = 'block';
+                    document.getElementById('connection-status').style.display = 'flex';
+                    startLeaderConnection();
+                    break;
+                case 'player':
+                    document.getElementById('player-screen').style.display = 'block';
+                    document.getElementById('connection-status').style.display = 'flex';
+                    startPlayerConnection();
+                    break;
+            }
+        }
+        
+        function goBackToHome() {
+            if (isLeader) {
+                // Si es líder, eliminar la sala
+                localStorage.removeItem(`bingo-room-${roomCode}`);
+                localStorage.removeItem(`bingo-players-${roomCode}`);
+            } else {
+                // Si es jugador, eliminar del registro de jugadores
+                const players = JSON.parse(localStorage.getItem(`bingo-players-${roomCode}`) || '[]');
+                const updatedPlayers = players.filter(p => p.id !== playerId);
+                localStorage.setItem(`bingo-players-${roomCode}`, JSON.stringify(updatedPlayers));
+            }
+            
+            clearInterval(connectionInterval);
+            showScreen('home');
+        }
+        
+        // Sistema de conexión
+        function startLeaderConnection() {
+            // Guardar información de la sala
+            localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify({
+                code: roomCode,
+                numbers: calledNumbers,
+                currentNumber: null,
+                leader: true
+            }));
+            
+            // Inicializar lista de jugadores
+            localStorage.setItem(`bingo-players-${roomCode}`, JSON.stringify([]));
+            
+            // Verificar regularmente si hay nuevos jugadores
+            connectionInterval = setInterval(function() {
+                const players = JSON.parse(localStorage.getItem(`bingo-players-${roomCode}`) || '[]');
+                updatePlayersList(players);
+                
+                // Verificar si hay bingos reclamados
+                const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+                if (roomData.bingoClaim) {
+                    alert(`El jugador ${roomData.bingoClaim.player} ha cantado Bingo. Es ${roomData.bingoClaim.valid ? 'válido' : 'inválido'}`);
+                    // Eliminar la reclamación para no mostrar repetidamente
+                    delete roomData.bingoClaim;
+                    localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+                }
+            }, 2000);
+        }
+        
+        function startPlayerConnection() {
+            // Registrar jugador en la sala
+            const players = JSON.parse(localStorage.getItem(`bingo-players-${roomCode}`) || '[]');
+            
+            // Verificar si el jugador ya está registrado
+            if (!players.find(p => p.id === playerId)) {
+                players.push({
+                    id: playerId,
+                    name: playerName,
+                    room: roomCode
+                });
+                localStorage.setItem(`bingo-players-${roomCode}`, JSON.stringify(players));
+            }
+            
+            // Cargar números ya llamados
+            const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+            if (roomData.numbers) {
+                calledNumbers = roomData.numbers;
+                updatePlayerNumbers();
+            }
+            
+            // Verificar regularmente si hay nuevos números
+            connectionInterval = setInterval(function() {
+                const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+                
+                // Actualizar números llamados
+                if (roomData.numbers && roomData.numbers.length !== calledNumbers.length) {
+                    calledNumbers = roomData.numbers;
+                    updatePlayerNumbers();
+                }
+                
+                // Actualizar número actual
+                if (roomData.currentNumber) {
+                    const letter = getLetterForNumber(roomData.currentNumber);
+                    document.getElementById('current-number-player').querySelector('.letter').textContent = letter;
+                    document.getElementById('current-number-player').querySelector('.number').textContent = roomData.currentNumber;
+                }
+            }, 1000);
+        }
+        
+        function updatePlayersList(players) {
+            const playersList = document.getElementById('players-list');
+            const playersCount = document.getElementById('players-count');
+            
+            playersList.innerHTML = '';
+            playersCount.textContent = players.length;
+            
+            players.forEach(player => {
+                const playerItem = document.createElement('div');
+                playerItem.className = 'player-item';
+                playerItem.innerHTML = `
+                    <div>${player.name}</div>
+                    <div class="badge bg-success">Conectado</div>
+                `;
+                playersList.appendChild(playerItem);
+            });
+        }
+        
+        function updatePlayerNumbers() {
+            const playerCalledNumbers = document.getElementById('player-called-numbers');
+            playerCalledNumbers.innerHTML = '';
+            
+            calledNumbers.forEach(number => {
+                const letter = getLetterForNumber(number);
+                const numberElement = document.createElement('div');
+                numberElement.className = 'called-number';
+                numberElement.innerHTML = `
+                    <div class="letter">${letter}</div>
+                    <div class="number-ball">${number}</div>
+                `;
+                playerCalledNumbers.appendChild(numberElement);
+                
+                // NOTA: He eliminado la parte que marcaba automáticamente los números
+                // Ahora los jugadores deben marcar sus cartones manualmente
+            });
+        }
+        
+        // Funciones de sala
+        function generateRoomCode() {
+            return Math.random().toString(36).substring(2, 7).toUpperCase();
+        }
+        
+        function createRoom() {
+            console.log("Creando sala...");
+            isLeader = true;
+            roomCode = generateRoomCode();
+            document.getElementById('room-code-display').textContent = roomCode;
+            
+            // Simular generación de código QR
+            const qrCodeDiv = document.getElementById('qrcode');
+            qrCodeDiv.innerHTML = '';
+            const qrCanvas = document.createElement('canvas');
+            qrCodeDiv.appendChild(qrCanvas);
+            
+            // Dibujar un QR simulado
+            const ctx = qrCanvas.getContext('2d');
+            qrCanvas.width = 150;
+            qrCanvas.height = 150;
+            ctx.fillStyle = '#6a11cb';
+            ctx.fillRect(0, 0, 150, 150);
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(roomCode, 75, 75);
+            
+            showScreen('leader');
+        }
+        
+        function joinRoom() {
+            isLeader = false;
+            const code = document.getElementById('room-code-input').value.trim().toUpperCase();
+            
+            if (code.length < 3) {
+                alert('Por favor, introduce un código de sala válido (mínimo 3 caracteres)');
+                return;
+            }
+            
+            // Verificar si la sala existe
+            const roomData = localStorage.getItem(`bingo-room-${code}`);
+            if (!roomData) {
+                alert('No se encontró una sala con ese código');
+                return;
+            }
+            
+            roomCode = code;
+            document.getElementById('player-room-code').textContent = roomCode;
+            
+            // Pedir nombre al jugador
+            playerName = prompt('Introduce tu nombre:', 'Jugador ' + Math.floor(Math.random() * 100));
+            if (!playerName) playerName = 'Jugador ' + Math.floor(Math.random() * 100);
+            
+            // Generar cartón de bingo
+            generateBingoCard();
+            
+            showScreen('player');
+        }
+        
+        function showQRScanner() {
+            // Simular escáner QR
+            const qrScannerModal = new bootstrap.Modal(document.getElementById('qr-scanner-modal'));
+            qrScannerModal.show();
+        }
+        
+        function useDemoCode() {
+            document.getElementById('room-code-input').value = document.getElementById('demo-room-code').textContent;
+            const qrScannerModal = bootstrap.Modal.getInstance(document.getElementById('qr-scanner-modal'));
+            qrScannerModal.hide();
+        }
+        
+        function setupGameModes() {
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            
+            modeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remover clase active de todos los botones
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Agregar clase active al botón clickeado
+                    this.classList.add('active');
+                    
+                    // Cambiar el modo de juego
+                    gameMode = this.getAttribute('data-mode');
+                    console.log("Modo de juego cambiado a:", gameMode);
+                });
+            });
+        }
+        
+        function getLetterForNumber(number) {
+            if (number <= 15) return 'B';
+            if (number <= 30) return 'I';
+            if (number <= 45) return 'N';
+            if (number <= 60) return 'G';
+            return 'O';
+        }
+        
+        function callNextNumber() {
+            // Generar número aleatorio que no haya sido llamado
+            let number;
+            do {
+                number = Math.floor(Math.random() * 75) + 1;
+            } while (calledNumbers.includes(number));
+            
+            calledNumbers.push(number);
+            const letter = getLetterForNumber(number);
+            
+            // Actualizar UI con número grande
+            const bigNumberElement = document.getElementById('big-current-number');
+            bigNumberElement.querySelector('.letter').textContent = letter;
+            bigNumberElement.querySelector('.number').textContent = number;
+            
+            // Añadir a la lista de números llamados
+            const numberElement = document.createElement('div');
+            numberElement.className = 'called-number';
+            numberElement.innerHTML = `
+                <div class="letter">${letter}</div>
+                <div class="number-ball">${number}</div>
+            `;
+            document.getElementById('called-numbers').appendChild(numberElement);
+            
+            // Actualizar almacenamiento para que los jugadores reciban el número
+            const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+            roomData.numbers = calledNumbers;
+            roomData.currentNumber = number;
+            localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+        }
+        
+        function generateBingoCard() {
+            // Limpiar cartón existente
+            const bingoCardContainer = document.getElementById('bingo-card-container');
+            bingoCardContainer.innerHTML = '';
+            bingoCard = [];
+            selectedNumbers = [];
+            
+            // Generar números para cada columna (B-I-N-G-O)
+            const ranges = [
+                { min: 1, max: 15 },   // B
+                { min: 16, max: 30 },  // I
+                { min: 31, max: 45 },  // N
+                { min: 46, max: 60 },  // G
+                { min: 61, max: 75 }   // O
+            ];
+            
+            // Crear matriz de números para el cartón
+            for (let col = 0; col < 5; col++) {
+                const column = [];
+                const usedNumbers = new Set();
+                
+                for (let row = 0; row < 5; row++) {
+                    // El centro es espacio libre
+                    if (col === 2 && row === 2) {
+                        column.push('FREE');
+                        continue;
+                    }
+                    
+                    let num;
+                    do {
+                        num = Math.floor(Math.random() * (ranges[col].max - ranges[col].min + 1)) + ranges[col].min;
+                    } while (usedNumbers.has(num));
+                    
+                    usedNumbers.add(num);
+                    column.push(num);
+                }
+                
+                bingoCard.push(column);
+            }
+            
+            // Renderizar cartón
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'bingo-cell';
+                    if (row === 2 && col === 2) {
+                        cell.classList.add('free');
+                        cell.textContent = 'FREE';
+                    } else {
+                        cell.textContent = bingoCard[col][row];
+                    }
+                    
+                    cell.addEventListener('click', () => {
+                        if (!cell.classList.contains('free')) {
+                            cell.classList.toggle('selected');
+                            const number = parseInt(cell.textContent);
+                            
+                            if (selectedNumbers.includes(number)) {
+                                selectedNumbers = selectedNumbers.filter(n => n !== number);
+                            } else {
+                                selectedNumbers.push(number);
+                            }
+                        }
+                    });
+                    
+                    bingoCardContainer.appendChild(cell);
+                }
+            }
+        }
+        
+        function claimBingo() {
+            // Verificar si el bingo es válido
+            const isValid = verifyBingo();
+            
+            // Mostrar resultado
+            const resultIcon = document.getElementById('result-icon');
+            const resultMessage = document.getElementById('result-message');
+            
+            if (isValid) {
+                resultIcon.className = 'fas fa-check-circle fa-5x text-success mb-3';
+                resultMessage.textContent = '¡Bingo válido! ¡Felicidades!';
+            } else {
+                resultIcon.className = 'fas fa-times-circle fa-5x text-danger mb-3';
+                resultMessage.textContent = 'Bingo no válido. Revisa tu cartón.';
+            }
+            
+            // Mostrar modal
+            const resultModal = new bootstrap.Modal(document.getElementById('result-modal'));
+            resultModal.show();
+            
+            // Notificar al líder
+            if (isLeader) {
+                // Si es líder, mostrar directamente la notificación
+                alert(`¡Has cantado Bingo! Es ${isValid ? 'válido' : 'inválido'}`);
+            } else {
+                // Enviar notificación al líder
+                const roomData = JSON.parse(localStorage.getItem(`bingo-room-${roomCode}`) || '{}');
+                roomData.bingoClaim = {
+                    player: playerName,
+                    valid: isValid,
+                    time: new Date().toLocaleTimeString()
+                };
+                localStorage.setItem(`bingo-room-${roomCode}`, JSON.stringify(roomData));
+            }
+        }
+        
+        function verifyBingo() {
+            // Verificación simplificada: comprobar si todos los números seleccionados han sido llamados
+            for (const num of selectedNumbers) {
+                if (!calledNumbers.includes(num) && num !== 'FREE') {
+                    return false;
+                }
+            }
+            
+            // Comprobar que tiene al menos 5 números (para modo línea)
+            return selectedNumbers.length >= 5;
+        }
+    </script>
+</body>
+</html>
